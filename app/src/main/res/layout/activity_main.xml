@@ -1,88 +1,106 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0D1117"
-    android:orientation="vertical"
-    android:padding="12dp">
+    android:background="@color/bg"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
 
-    <TextView
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/bg"
+        app:subtitleTextColor="@color/text_dim"
+        app:title="Nano-LLM OS"
+        app:titleTextColor="@color/text" />
+
+    <com.google.android.material.progressindicator.LinearProgressIndicator
+        android:id="@+id/progress"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingBottom="8dp"
-        android:text="NANO-LLM ANDROID VIRTUAL OS  |  ARM64 NEON  |  &lt;=50MB"
-        android:textColor="#58A6FF"
-        android:textSize="13sp"
-        android:textStyle="bold"
-        android:typeface="monospace" />
+        android:indeterminate="true"
+        android:visibility="gone"
+        app:indicatorColor="@color/accent"
+        app:trackColor="@color/surface" />
 
     <ScrollView
-        android:id="@+id/terminalScroll"
+        android:id="@+id/chatScroll"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:background="#010409"
-        android:padding="10dp">
+        android:clipToPadding="false"
+        android:paddingHorizontal="12dp"
+        android:paddingBottom="8dp">
 
-        <TextView
-            android:id="@+id/terminalOutput"
+        <LinearLayout
+            android:id="@+id/chatContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="#3FB950"
-            android:textIsSelectable="true"
-            android:textSize="12sp"
-            android:typeface="monospace" />
+            android:orientation="vertical" />
     </ScrollView>
 
-    <EditText
-        android:id="@+id/inputBox"
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/modeGroup"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:background="#161B22"
-        android:hint="Prompt, p1|p2|p3 (parallel), or agent goal..."
-        android:padding="10dp"
-        android:textColor="#E6EDF3"
-        android:textColorHint="#8B949E"
-        android:textSize="13sp"
-        android:typeface="monospace" />
+        android:paddingHorizontal="12dp"
+        app:selectionRequired="true"
+        app:singleSelection="true">
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipAsk"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checked="true"
+            android:text="Ask" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipParallel"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Parallel" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipAgent"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Agent" />
+    </com.google.android.material.chip.ChipGroup>
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:orientation="horizontal">
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="10dp">
 
-        <Button
-            android:id="@+id/btnAsk"
+        <EditText
+            android:id="@+id/inputBox"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Ask"
-            android:textSize="11sp" />
+            android:background="@drawable/input_bg"
+            android:hint="Message likho..."
+            android:imeOptions="actionSend"
+            android:inputType="textMultiLine|textCapSentences"
+            android:maxLines="5"
+            android:minHeight="44dp"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="10dp"
+            android:textColor="@color/text"
+            android:textColorHint="@color/text_dim"
+            android:textSize="15sp" />
 
-        <Button
-            android:id="@+id/btnParallel"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="Parallel"
-            android:textSize="11sp" />
-
-        <Button
-            android:id="@+id/btnAgent"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="Agent"
-            android:textSize="11sp" />
-
-        <Button
-            android:id="@+id/btnKaggleTrain"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1.2"
-            android:text="Kaggle Train"
-            android:textSize="11sp" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSend"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_marginStart="8dp"
+            android:text="Send" />
     </LinearLayout>
 </LinearLayout>

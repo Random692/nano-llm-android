@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item android:id="@+id/menu_model" android:title="Model info &amp; import" app:showAsAction="never" />
+    <item android:id="@+id/menu_settings" android:title="Settings" app:showAsAction="never" />
+    <item android:id="@+id/menu_kaggle" android:title="Kaggle train" app:showAsAction="never" />
+    <item android:id="@+id/menu_share" android:title="Share chat" app:showAsAction="never" />
+    <item android:id="@+id/menu_clear" android:title="Clear chat" app:showAsAction="never" />
+    <item android:id="@+id/menu_update" android:title="Check for updates" app:showAsAction="never" />
+    <item android:id="@+id/menu_about" android:title="About" app:showAsAction="never" />
+</menu>
