@@ -1,88 +1,232 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.drawerlayout.widget.DrawerLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/drawer"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0D1117"
-    android:orientation="vertical"
-    android:padding="12dp">
-
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingBottom="8dp"
-        android:text="NANO-LLM ANDROID VIRTUAL OS  |  ARM64 NEON  |  &lt;=50MB"
-        android:textColor="#58A6FF"
-        android:textSize="13sp"
-        android:textStyle="bold"
-        android:typeface="monospace" />
-
-    <ScrollView
-        android:id="@+id/terminalScroll"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:background="#010409"
-        android:padding="10dp">
-
-        <TextView
-            android:id="@+id/terminalOutput"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textColor="#3FB950"
-            android:textIsSelectable="true"
-            android:textSize="12sp"
-            android:typeface="monospace" />
-    </ScrollView>
-
-    <EditText
-        android:id="@+id/inputBox"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:background="#161B22"
-        android:hint="Prompt, p1|p2|p3 (parallel), or agent goal..."
-        android:padding="10dp"
-        android:textColor="#E6EDF3"
-        android:textColorHint="#8B949E"
-        android:textSize="13sp"
-        android:typeface="monospace" />
+    android:background="@color/bg"
+    android:fitsSystemWindows="true">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:orientation="horizontal">
+        android:layout_height="match_parent"
+        android:orientation="vertical">
 
-        <Button
-            android:id="@+id/btnAsk"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="Ask"
-            android:textSize="11sp" />
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            android:background="@color/bg"
+            app:navigationIcon="@drawable/ic_menu"
+            app:subtitleTextColor="@color/text_dim"
+            app:title="Nano-LLM"
+            app:titleTextColor="@color/text" />
 
-        <Button
-            android:id="@+id/btnParallel"
-            android:layout_width="0dp"
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/progress"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="Parallel"
-            android:textSize="11sp" />
+            android:indeterminate="true"
+            android:visibility="gone"
+            app:indicatorColor="@color/accent"
+            app:trackColor="@color/bg" />
 
-        <Button
-            android:id="@+id/btnAgent"
-            android:layout_width="0dp"
+        <TextView
+            android:id="@+id/kaggleBanner"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="Agent"
-            android:textSize="11sp" />
+            android:background="@color/surface"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="8dp"
+            android:textColor="@color/accent"
+            android:textSize="13sp"
+            android:visibility="gone" />
 
-        <Button
-            android:id="@+id/btnKaggleTrain"
-            android:layout_width="0dp"
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <ScrollView
+                android:id="@+id/chatScroll"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:paddingHorizontal="16dp"
+                android:paddingBottom="12dp">
+
+                <LinearLayout
+                    android:id="@+id/chatContainer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </ScrollView>
+
+            <LinearLayout
+                android:id="@+id/emptyState"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="24dp">
+
+                <TextView
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:background="@drawable/logo_circle"
+                    android:gravity="center"
+                    android:text="N"
+                    android:textColor="@color/bg"
+                    android:textSize="26sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:text="Aaj kya madad karun?"
+                    android:textColor="@color/text"
+                    android:textSize="22sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center"
+                    android:text="Sab kuch aapke phone pe chalta hai, internet ke bina."
+                    android:textColor="@color/text_dim"
+                    android:textSize="13sp" />
+
+                <com.google.android.material.chip.ChipGroup
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/sug1"
+                        style="@style/Widget.Material3.Chip.Assist"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Hello, tum kaun ho?" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/sug2"
+                        style="@style/Widget.Material3.Chip.Assist"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Ek chhoti kahani likho" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/sug3"
+                        style="@style/Widget.Material3.Chip.Assist"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="System status batao" />
+                </com.google.android.material.chip.ChipGroup>
+            </LinearLayout>
+        </FrameLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1.2"
-            android:text="Kaggle Train"
-            android:textSize="11sp" />
+            android:layout_marginHorizontal="12dp"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/input_bg"
+            android:orientation="vertical"
+            android:paddingHorizontal="6dp"
+            android:paddingVertical="4dp">
+
+            <EditText
+                android:id="@+id/inputBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@android:color/transparent"
+                android:hint="Message Nano-LLM"
+                android:inputType="textMultiLine|textCapSentences"
+                android:maxLines="6"
+                android:minHeight="44dp"
+                android:paddingHorizontal="12dp"
+                android:paddingTop="10dp"
+                android:textColor="@color/text"
+                android:textColorHint="@color/text_dim"
+                android:textSize="16sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnMode"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Ask ▾"
+                    android:textColor="@color/text_dim" />
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <ImageButton
+                    android:id="@+id/btnSend"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_margin="4dp"
+                    android:background="@drawable/send_circle"
+                    android:contentDescription="Send"
+                    android:src="@drawable/ic_send" />
+            </LinearLayout>
+        </LinearLayout>
     </LinearLayout>
-</LinearLayout>
+
+    <LinearLayout
+        android:layout_width="290dp"
+        android:layout_height="match_parent"
+        android:layout_gravity="start"
+        android:background="@color/surface"
+        android:orientation="vertical"
+        android:padding="12dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnNewChat"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="+  New chat"
+            android:textColor="@color/text" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="4dp"
+            android:paddingHorizontal="8dp"
+            android:text="Chats (long-press = delete)"
+            android:textColor="@color/text_dim"
+            android:textSize="12sp" />
+
+        <ListView
+            android:id="@+id/chatList"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:divider="@null" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginVertical="8dp"
+            android:background="@color/surface_2" />
+
+        <TextView android:id="@+id/navKaggle" style="@style/DrawerItem" android:text="☁  Kaggle training" />
+        <TextView android:id="@+id/navModel" style="@style/DrawerItem" android:text="◆  Model info &amp; import" />
+        <TextView android:id="@+id/navSettings" style="@style/DrawerItem" android:text="⚙  Settings" />
+        <TextView android:id="@+id/navShare" style="@style/DrawerItem" android:text="↗  Share this chat" />
+        <TextView android:id="@+id/navUpdate" style="@style/DrawerItem" android:text="↻  Check for updates" />
+        <TextView android:id="@+id/navAbout" style="@style/DrawerItem" android:text="ⓘ  About" />
+    </LinearLayout>
+</androidx.drawerlayout.widget.DrawerLayout>

@@ -28,8 +28,10 @@ class KaggleTrainer(
     private val apiKey: String,
     private val kernelSlug: String = "nano-llm-50mb-trainer"
 ) {
+    // New Kaggle API tokens ("KGAT_...") use Bearer auth; legacy kaggle.json keys use Basic auth.
     private val authHeader: String =
-        "Basic " + Base64.encodeToString("$username:$apiKey".toByteArray(Charsets.UTF_8), Base64.NO_WRAP)
+        if (apiKey.startsWith("KGAT_")) "Bearer $apiKey"
+        else "Basic " + Base64.encodeToString("$username:$apiKey".toByteArray(Charsets.UTF_8), Base64.NO_WRAP)
 
     fun trainAndReplaceModel(
         trainingText: String,
@@ -166,6 +168,32 @@ class KaggleTrainer(
             }
         }
         return null
+    }
+
+    /**
+     * Checks that the username + API key are accepted by Kaggle.
+     * Returns (true, message) when connected, (false, reason) otherwise. Call off the UI thread.
+     */
+    fun testConnection(): Pair<Boolean, String> {
+        if (username.isBlank() || apiKey.isBlank()) return false to "Username aur API key dono bharo."
+        return try {
+            val conn = (URL("https://www.kaggle.com/api/v1/kernels/list?mine=true&pageSize=1")
+                .openConnection() as HttpURLConnection).apply {
+                connectTimeout = 15_000
+                readTimeout = 20_000
+                setRequestProperty("Authorization", authHeader)
+                setRequestProperty("Accept", "application/json")
+            }
+            val code = conn.responseCode
+            conn.disconnect()
+            when (code) {
+                in 200..299 -> true to "Connected ✓ ($username)"
+                401, 403 -> false to "Username ya API key galat hai (HTTP $code). Kaggle Settings > API se naya token ya Legacy API key try karo."
+                else -> false to "Kaggle ne HTTP $code diya, baad mein try karo."
+            }
+        } catch (e: Exception) {
+            false to "Internet/Kaggle tak nahi pahunch paya: ${e.message}"
+        }
     }
 
     private fun httpRequest(url: String, method: String, body: String? = null): String {

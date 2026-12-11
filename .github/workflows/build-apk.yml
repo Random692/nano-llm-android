@@ -3,11 +3,18 @@ name: Build Android APK
 on:
   push:
     branches: [ main, master ]
+  pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+    env:
+      # Continues after the old debug builds; each run gets a higher number.
+      BUILD_NUMBER: ${{ github.run_number }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -28,11 +35,38 @@ jobs:
         with:
           gradle-version: "8.7"
 
-      - name: Build Debug APK
-        run: gradle assembleDebug --stacktrace
+      - name: Decode signing key
+        env:
+          SIGNING_KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$SIGNING_KEYSTORE_B64" ]; then
+            echo "$SIGNING_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "SIGNING_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+          else
+            echo "::warning::SIGNING_KEYSTORE_B64 secret not set; APK will use a throwaway debug key and in-app updates will not install over it."
+          fi
 
-      - name: Upload Nano-LLM-OS.apk
+      - name: Build APK
+        env:
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          gradle assembleRelease --stacktrace
+          cp app/build/outputs/apk/release/app-release.apk "NanoLLM-OS-build-${BUILD_NUMBER}.apk"
+
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: Nano-LLM-OS-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: NanoLLM-OS-build-*.apk
+
+      - name: Publish GitHub Release (app auto-update source)
+        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Nano-LLM OS 1.${{ github.run_number }}
+          body: ${{ github.event.head_commit.message || 'Manual build' }}
+          files: NanoLLM-OS-build-*.apk
+          make_latest: "true"
