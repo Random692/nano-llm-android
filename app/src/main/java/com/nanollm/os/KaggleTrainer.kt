@@ -168,6 +168,32 @@ class KaggleTrainer(
         return null
     }
 
+    /**
+     * Checks that the username + API key are accepted by Kaggle.
+     * Returns (true, message) when connected, (false, reason) otherwise. Call off the UI thread.
+     */
+    fun testConnection(): Pair<Boolean, String> {
+        if (username.isBlank() || apiKey.isBlank()) return false to "Username aur API key dono bharo."
+        return try {
+            val conn = (URL("https://www.kaggle.com/api/v1/kernels/list?mine=true&pageSize=1")
+                .openConnection() as HttpURLConnection).apply {
+                connectTimeout = 15_000
+                readTimeout = 20_000
+                setRequestProperty("Authorization", authHeader)
+                setRequestProperty("Accept", "application/json")
+            }
+            val code = conn.responseCode
+            conn.disconnect()
+            when (code) {
+                in 200..299 -> true to "Connected ✓ ($username)"
+                401, 403 -> false to "Username ya API key galat hai (HTTP $code)."
+                else -> false to "Kaggle ne HTTP $code diya, baad mein try karo."
+            }
+        } catch (e: Exception) {
+            false to "Internet/Kaggle tak nahi pahunch paya: ${e.message}"
+        }
+    }
+
     private fun httpRequest(url: String, method: String, body: String? = null): String {
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {
             requestMethod = method
