@@ -10,7 +10,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:paddingBottom="8dp"
-        android:text="NANO-LLM ANDROID VIRTUAL OS  |  ARM64 NEON  |  <=50MB"
+        android:text="NANO-LLM ANDROID VIRTUAL OS  |  ARM64 NEON  |  &lt;=50MB"
         android:textColor="#58A6FF"
         android:textSize="13sp"
         android:textStyle="bold"
